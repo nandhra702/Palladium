@@ -1,0 +1,119 @@
+import json
+import urllib.request
+import trafilatura
+from langdetect import detect
+
+import argostranslate.translate
+
+apikey = ""
+
+countries = {
+    "ua": "Ukraine",
+    "ru": "Russia",
+    "il": "Israel",
+    "au": "Australia",
+    "cn": "China",
+    "us": "United States",
+    "gb": "United Kingdom",
+}
+
+all_articles = []
+
+# Load Argos languages
+installed_languages = argostranslate.translate.get_installed_languages()
+
+
+def translate_text(text):
+    try:
+        lang = detect(text)
+    except:
+        return text, False
+
+    if lang == "en":
+        return text, False
+
+    try:
+        from_lang = next((l for l in installed_languages if l.code == lang), None)
+        to_lang = next((l for l in installed_languages if l.code == "en"), None)
+
+        if from_lang and to_lang:
+            translation = from_lang.get_translation(to_lang)
+            return translation.translate(text), True
+    except:
+        pass
+
+    return text, False
+
+
+# LOOP OVER COUNTRIES
+for code, country_name in countries.items():
+
+    print("\n" + "#" * 70)
+    print(f"Fetching from {country_name}")
+
+    url = f"https://gnews.io/api/v4/top-headlines?category=world&country={code}&max=5&apikey={apikey}"
+
+    with urllib.request.urlopen(url) as response:
+        data = json.loads(response.read().decode("utf-8"))
+        articles = data["articles"]
+
+        for i, article in enumerate(articles):
+
+            print("\n" + "=" * 60)
+            print(f"{country_name} Article {i+1}")
+
+            title = article.get("title", "")
+            link = article.get("url", "")
+
+            # ---------- TITLE ----------
+            title, title_translated = translate_text(title)
+
+            print("Title:", title)
+            if title_translated:
+                print("(translated to english)")
+            print("URL:", link)
+
+            # ---------- CONTENT ----------
+            content_text = ""
+            translated_flag = False
+
+            downloaded = trafilatura.fetch_url(link)
+
+            if downloaded:
+                content = trafilatura.extract(downloaded)
+
+                if content:
+                    content = " ".join(content.split())
+
+                    words = content.split(" ")
+                    content_text = " ".join(words[:3000])
+
+                    content_text, translated_flag = translate_text(content_text)
+
+                    print("\n--- Article Content (preview) ---")
+                    print(content_text[:1200])
+
+                    if translated_flag:
+                        print("\n(translated to english)")
+
+                    # ---------- STORE ----------
+                    all_articles.append({
+                        "country": country_name,
+                        "title": title,
+                        "url": link,
+                        "content": content_text,
+                        "translated": "translated to english" if (title_translated or translated_flag) else "original english"
+                    })
+
+                else:
+                    print(" Could not extract article content.")
+
+            else:
+                print(" Failed to download article page.")
+
+
+# ---------- SAVE ----------
+with open("articles.json", "w", encoding="utf-8") as f:
+    json.dump(all_articles, f, indent=2, ensure_ascii=False)
+
+print("\n Saved articles to articles.json")
