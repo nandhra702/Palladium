@@ -170,8 +170,8 @@ function focusOnMarker(marker) {
 }
 
 // === SUPABASE SETUP ===
-const SUPABASE_URL = "https://mydfflfgggqoliryamtn.supabase.co"
-const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im15ZGZmbGZnZ2dxb2xpcnlhbXRuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjE2Nzg5NTksImV4cCI6MjA3NzI1NDk1OX0.mVM685NQKkxUV0ja5TZC3jf3uio9HhW6_ugVLHmgb5U"
+const SUPABASE_URL = ""
+const SUPABASE_KEY = ""
 const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 // Map country names to table names
