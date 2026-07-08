@@ -1,0 +1,8 @@
+requests
+trafilatura
+beautifulsoup4
+python-dotenv
+supabase
+sentence-transformers
+numpy
+groq

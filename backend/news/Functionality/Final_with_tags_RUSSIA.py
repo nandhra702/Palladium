@@ -13,7 +13,8 @@ import json
 # Import ArticleTagger
 from tagging import ArticleTagger
 
-
+SUPABASE_URL="https://mydfflfgggqoliryamtn.supabase.co"
+SUPABASE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im15ZGZmbGZnZ2dxb2xpcnlhbXRuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjE2Nzg5NTksImV4cCI6MjA3NzI1NDk1OX0.mVM685NQKkxUV0ja5TZC3jf3uio9HhW6_ugVLHmgb5U"
 def scrape_and_tag_articles():
     """Main function to scrape TASS articles and automatically tag them."""
 
@@ -80,7 +81,7 @@ def scrape_and_tag_articles():
             articles.append((title, link))
             print("✓", title)
 
-            if len(articles) == 5:
+            if len(articles) == 10:
                 break
 
         except Exception:

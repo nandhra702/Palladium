@@ -1,0 +1,325 @@
+{
+  "sentiment_by_country": {
+    "Ukraine": {
+      "avg_score": 0.1102,
+      "label_counts": {
+        "neutral": 1,
+        "positive": 3
+      },
+      "dominant": "positive"
+    },
+    "Russia": {
+      "avg_score": 0.0842,
+      "label_counts": {
+        "neutral": 3,
+        "positive": 2
+      },
+      "dominant": "neutral"
+    },
+    "Israel": {
+      "avg_score": -0.1595,
+      "label_counts": {
+        "negative": 4,
+        "neutral": 1
+      },
+      "dominant": "negative"
+    },
+    "Australia": {
+      "avg_score": -0.1307,
+      "label_counts": {
+        "neutral": 1,
+        "negative": 4
+      },
+      "dominant": "negative"
+    },
+    "China": {
+      "avg_score": 0.0,
+      "label_counts": {
+        "neutral": 4
+      },
+      "dominant": "neutral"
+    },
+    "United States": {
+      "avg_score": -0.2626,
+      "label_counts": {
+        "negative": 1
+      },
+      "dominant": "negative"
+    },
+    "United Kingdom": {
+      "avg_score": -0.3178,
+      "label_counts": {
+        "negative": 4
+      },
+      "dominant": "negative"
+    }
+  },
+  "topics_by_country": {
+    "Ukraine": {
+      "the + of + to": 4
+    },
+    "Russia": {
+      "the + of + to": 4,
+      "en + 34 + zon": 1
+    },
+    "Israel": {
+      "the + of + to": 5
+    },
+    "Australia": {
+      "the + of + to": 5
+    },
+    "China": {
+      "en + 34 + zon": 4
+    },
+    "United States": {
+      "the + of + to": 1
+    },
+    "United Kingdom": {
+      "the + of + to": 4
+    }
+  },
+  "entities_by_country": {
+    "Ukraine": {
+      "top_persons": {
+        "Putin": 2,
+        "Vladimir Putin": 1,
+        "Ayatollah Ali Khamenei": 1,
+        "Khamenei": 1,
+        "Ali Larijani": 1
+      },
+      "top_orgs": {
+        "Kremlin": 2,
+        "Sberbank": 2,
+        "CNN": 2,
+        "Supreme": 1,
+        "the Financial Times": 1
+      },
+      "top_places": {
+        "Israel": 3,
+        "the United States": 3,
+        "Moscow": 2,
+        "Iran": 2,
+        "U.S.": 2
+      }
+    },
+    "Russia": {
+      "top_persons": {
+        "Ð·μÑ·μÐ": 1,
+        "Ð1⁄2×1⁄2×1⁄2×ÑÑÄμÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑñññññénen ÑÑen ÑÑen Ñen Ñen Ñen Ñen Ñen Ñen Ñen Ñen Ñen Ñen Ñen Ñen Ñen Ñen Ñen Ñen Ñen Ñen Ñen Ñen Ñen Ñen Ñen Ñen Ñen Ñen Ñen Ñen Ñen Ñen Ñen Ñen Ñen Ñen Ñen Ñen Ñen Ñen Ñen Ñen Ñen Ñen Ñen Ñen Ñen Ñen": 1,
+        "Ð··················································································································································································o": 1,
+        "TC": 1,
+        "Mohammad Bagher Ghalibaf": 1
+      },
+      "top_orgs": {
+        "ÐÐ ̄1⁄2Ð": 1,
+        "ÕÑÐ": 1,
+        "ÐoÐμÑ": 1,
+        "ÐÐ ÑÑÐ3⁄4Ð": 1,
+        "Ð1⁄2Ñ ÐÑÑ Ð Ð ÑÑÑÑÑÑÑÑÑÑÑ ÐÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑÑ/ÑÑÑÑÑÑñÑñññññåñññññåñññññññññññññengggggg": 1
+      },
+      "top_places": {
+        "South Pars": 2,
+        "Ukraine": 2,
+        "Iran": 1,
+        "US": 1,
+        "Saudi Arabia": 1
+      }
+    },
+    "Israel": {
+      "top_persons": {
+        "Donald Trump": 2,
+        "Trump": 2,
+        "Hormuz": 1,
+        "Scott Bessent": 1,
+        "Keir Starmer": 1
+      },
+      "top_orgs": {
+        "UAE": 2,
+        "Brent": 2,
+        "CNBC": 2,
+        "LNG": 2,
+        "the Revolutionary Guards": 1
+      },
+      "top_places": {
+        "Iran": 5,
+        "Qatar": 3,
+        "the United States": 3,
+        "Tehran": 3,
+        "US": 2
+      }
+    },
+    "Australia": {
+      "top_persons": {
+        "Kent": 2,
+        "Susan Hopkins": 2,
+        "Oliver Contreras": 2,
+        "Wes Streeting": 2,
+        "Keir Starmer": 2
+      },
+      "top_orgs": {
+        "UKHSA": 2,
+        "the University of Kent": 2,
+        "BBC": 2,
+        "Club Chemistry": 2,
+        "Instagram": 2
+      },
+      "top_places": {
+        "Iran": 3,
+        "the Strait of Hormuz": 3,
+        "the Middle East": 3,
+        "Canterbury": 2,
+        "Brighton": 2
+      }
+    },
+    "China": {
+      "top_persons": {
+        "Dafeng Hao": 2,
+        "此外，受美国制裁影响，古巴长期以来难以进口燃料和维修严重老化的发电厂所需设备，全国电力供应紧张。美国当前对古巴实施的燃油围困，已对古巴社会民生造成了严重冲击": 1,
+        "特朗普：古巴现在形势不好，他们现在正和鲁比奥磋商。我们很快会对古巴采取一些行动": 1,
+        "古巴家庭因美能源围困重回烧炭煮饭 美国长期封锁导致的能源危机，迫使曾经被现代化厨房取代的木炭炉，成了许多家庭最后的依靠，古巴人重新操起这种古老传统的方式生火做饭。而这场“木炭煮饭”潮的背后，正是古巴人的不屈与抵抗": 1,
+        "近年来，美国对古巴实施“极限施压与经济窒息政策”，对古巴能源系统造成直接冲击，突出表现就是电力供应的持续恶化。对于依赖电力烹饪的古巴家庭而言，不稳定的电力意味着无法按时吃饭，有时甚至吃不上热饭。无奈之下，越来越多的家庭开始退回到用木炭生火做饭的日子": 1
+      },
+      "top_orgs": {
+        "美总统称将很快对古巴“采取行动": 1,
+        "联合国秘书长副发言人 法尔汉·哈克：昨天（16日） 古巴政府部门称一座关键发电站发生故障后，古巴全国范围内停电，这凸显了能源危机对古巴人民获得基本服务的严重影响。我们的同事还告诉我们，哈瓦那的街角堆积着未收集的垃圾。由于大量燃烧废物和用木材做饭，空气质量不断恶化。政府部门说，由于能源短缺，仅在二月就有五万多例手术未能进行": 1,
+        "在哈瓦那的马里亚纳区，卡丽达和丈夫经营着一家前店后家的小咖啡馆。然而，持续恶化的能源危机，迫使这位六十多岁的老人改变了一生的习惯——她不得不从头学习生火，用木炭做饭": 1,
+        "古巴居民 卡丽达·阿尔瓦雷斯：我今年62岁了，生平第一次不得不使用木炭做饭。因为燃料短缺，我们正经历一段艰难的时期，我们只能改用木炭，这可是很久以前人们做饭的方式": 1,
+        "古巴居民 卡丽达·阿尔瓦雷斯：停电的时候，如果正要做饭我们就用木炭。因为电力供应不稳定，我们一天只吃两顿饭": 1
+      },
+      "top_places": {
+        "古巴居民": 1
+      }
+    },
+    "United States": {
+      "top_persons": {
+        "Amb Ido Aharoni": 1,
+        "Ido Aharoni": 1,
+        "Aharoni": 1,
+        "Maria Bartiromo": 1
+      },
+      "top_orgs": {
+        "FOX Business'": 1,
+        "the European Union": 1,
+        "CRISIS": 1,
+        "GOLDMAN SACHS": 1,
+        "Operation Epic Fury": 1
+      },
+      "top_places": {
+        "Iran": 1,
+        "New York": 1,
+        "Tehran": 1,
+        "Israel": 1,
+        "U.S.": 1
+      }
+    },
+    "United Kingdom": {
+      "top_persons": {
+        "Hormuz": 1,
+        "Donald Trump": 1,
+        "John Healey": 1,
+        "Al Carns": 1,
+        "Abraham Lincoln": 1
+      },
+      "top_orgs": {
+        "Nato": 1,
+        "Truth Social": 1,
+        "US Central Command": 1,
+        "Centcom": 1,
+        "the Royal Navy": 1
+      },
+      "top_places": {
+        "US": 3,
+        "Iran": 2,
+        "Tehran": 2,
+        "the United States": 2,
+        "Britain": 1
+      }
+    }
+  },
+  "keywords_by_country": {
+    "Ukraine": [
+      "czech",
+      "russian",
+      "vakhatova",
+      "republic",
+      "czech republic",
+      "law",
+      "draft",
+      "foreign",
+      "security",
+      "organizations"
+    ],
+    "Russia": [
+      "ñen",
+      "ñen ñen",
+      "ð3",
+      "zon",
+      "zon zon",
+      "ð1",
+      "4ð",
+      "deputies",
+      "ð3 ð3",
+      "2ð"
+    ],
+    "Israel": [
+      "gas",
+      "oil",
+      "iran",
+      "qatar",
+      "ships",
+      "iranian",
+      "strait",
+      "war",
+      "attack",
+      "china"
+    ],
+    "Australia": [
+      "drones",
+      "said",
+      "trump",
+      "students",
+      "kent",
+      "university",
+      "antibiotics",
+      "meningitis",
+      "outbreak",
+      "alibaba"
+    ],
+    "China": [
+      "不再需要",
+      "纽约时报",
+      "古巴居民",
+      "阿尔瓦雷斯",
+      "霍尔木兹海峡",
+      "日本",
+      "为凤凰网旗下自媒体平台",
+      "也不再期望",
+      "也不再期望 北约国家的帮助",
+      "以上作品内容"
+    ],
+    "United States": [
+      "aharoni",
+      "iran",
+      "consul",
+      "consul general",
+      "aharoni said",
+      "general",
+      "said",
+      "actions",
+      "said iran",
+      "terrible mistake"
+    ],
+    "United Kingdom": [
+      "said",
+      "gondola",
+      "killed",
+      "defence",
+      "iran",
+      "høiby",
+      "ski",
+      "police",
+      "offences",
+      "khatib"
+    ]
+  }
+}

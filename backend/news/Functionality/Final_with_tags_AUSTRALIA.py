@@ -62,7 +62,7 @@ def scrape_and_tag_articles():
         driver.quit()
         return
 
-    # --- Extract first 5 articles ---
+    # --- Extract first 10 articles ---
     articles = []
 
     for row in rows:
@@ -76,7 +76,7 @@ def scrape_and_tag_articles():
             articles.append((title, link))
             print("✓ Article:", title)
 
-            if len(articles) == 5:
+            if len(articles) == 10:
                 break
 
         except Exception:
