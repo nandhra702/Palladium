@@ -1,2 +1,39 @@
-April_addition/.env
+# Environment
 .env
+*.env
+
+# Database
+*.db
+*.sqlite3
+palladium.db
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+venv/
+env/
+.venv/
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Models (large files, download at runtime)
+# sentence-transformers cache is in ~/.cache/huggingface/
+# spacy models are installed as packages
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log

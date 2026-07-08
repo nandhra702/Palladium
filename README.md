@@ -1,265 +1,121 @@
 # PALLADIUM
 
-A geospatial news aggregation platform with interactive 3D globe visualization that collects, categorizes, and displays international news articles from major global sources.
+A Cross-Source Media Intelligence Platform that groups international news articles about the same event and compares how different publishers covered it.
 
-<img src="PALLADIUM_DEMO.gif" width="650">
+## What It Does
 
+PALLADIUM collects articles from ~15 international RSS feeds every 6 hours, groups articles about the same real-world event using semantic similarity, and presents those groups as "event clusters". For each cluster it shows:
 
-## 🌍 Overview
+- **Common Ground** — entities every publisher mentioned
+- **Publisher Focus** — what each outlet uniquely emphasized (TF-IDF)
+- **Only Mentioned By** — facts that appeared in only one publisher's coverage
+- **Coverage Overlap** — how similar the coverage was across publishers
+- **Reporting Timeline** — all articles in chronological order, linked to sources
 
-PALLADIUM is a web-based news aggregation system that automatically scrapes news from five major international sources, applies semantic tagging, stores articles in a cloud database, and presents them through a geospatially-organized 3D globe interface.
+No AI APIs. No external services. Everything runs locally or on a free Render instance.
 
-### Key Features
+## Tech Stack
 
-- **Automated News Scraping**: Parallel scraping from 5 international news sources
-- **Semantic Categorization**: AI-powered keyword-based article tagging
-- **Interactive 3D Globe**: WebGL-powered visualization using Three.js
-- **Real-time Updates**: Direct database integration with Supabase
-- **Multi-region Coverage**: USA, India, Russia, China, and Australia
+- **Backend**: Flask, SQLite
+- **Collection**: feedparser, trafilatura, BeautifulSoup4
+- **Clustering**: sentence-transformers (`all-MiniLM-L6-v2`), scikit-learn
+- **Analysis**: spaCy (`en_core_web_sm`), TF-IDF
+- **Scheduling**: APScheduler
+- **Deployment**: Render (free tier)
 
-##  Architecture
+## Local Setup
 
-PALLADIUM consists of five primary layers:
+```bash
+# 1. Clone and enter the repository
+git clone <your-repo-url>
+cd palladium
 
-| Layer | Purpose | Key Components |
-|-------|---------|----------------|
-| **Data Acquisition** | Scrape news articles from international sources | Selenium WebDriver, country-specific scrapers |
-| **Processing** | Categorize and tag article content | ArticleTagger with keyword matching |
-| **Storage** | Persist articles in cloud database | Supabase PostgreSQL with country tables |
-| **Backend** | Serve application and API endpoints | Django framework with routing |
-| **Frontend** | Render 3D globe and user interface | Three.js/Babylon.js with HTML templates |
+# 2. Create a virtual environment
+python3 -m venv venv
+source venv/bin/activate   # Windows: venv\Scripts\activate
 
-### Data Flow
+# 3. Install dependencies
+pip install -r requirements.txt
+
+# 4. Download the spaCy model
+python -m spacy download en_core_web_sm
+
+# 5. Copy and configure environment
+cp .env.example .env
+# Edit .env — set SECRET_KEY to a random string for local dev
+
+# 6. Run the app
+python run.py
+```
+
+Open http://localhost:5000 in your browser.
+
+The dashboard will be empty until the pipeline runs. To trigger it manually:
+
+```bash
+python -c "
+from app import create_app
+from app.collector import fetch_all_feeds
+from app.embedder import embed_new_articles
+from app.clusterer import run_clustering
+from app.coverage import run_coverage_analysis
+
+app = create_app()
+with app.app_context():
+    fetch_all_feeds()
+    embed_new_articles()
+    run_clustering()
+    run_coverage_analysis()
+"
+```
+
+## Adding or Removing RSS Feeds
+
+Edit `feeds.json`. Each entry is:
+
+```json
+{
+  "name": "Publisher Name",
+  "country": "Country",
+  "rss_url": "https://example.com/rss"
+}
+```
+
+No code changes needed. The pipeline picks up changes on the next run.
+
+## Deployment to Render
+
+1. Push the repository to GitHub
+2. Create a new **Web Service** on [render.com](https://render.com)
+3. Connect your GitHub repository
+4. Render will detect `render.yaml` automatically and configure the service
+5. Set `SECRET_KEY` to a strong random value in Render's environment settings
+6. Deploy
+
+The app will be live at `https://palladium.onrender.com` (or your chosen name).
+
+## Project Structure
 
 ```
-News Sources → Web Scrapers → ArticleTagger → Supabase Database → Django Backend → 3D Globe Frontend
-```
-
-##  Tech Stack
-
-### Backend
-- **Framework**: Django (Python 3.x)
-- **Database**: Supabase (PostgreSQL BaaS)
-- **Web Scraping**: Selenium WebDriver with ChromeDriver
-- **Environment**: python-dotenv for configuration
-
-### Frontend
-- **3D Rendering**: Three.js v0.160.0 (WebGL)
-- **Alternative**: Babylon.js (optional)
-- **Language**: JavaScript ES6+
-- **Data Access**: @supabase/supabase-js client library
-
-### Core Dependencies
-- Django
-- Selenium
-- python-dotenv
-- @supabase/supabase-js
-- Three.js
-
-##  News Sources
-
-PALLADIUM scrapes from the following international news outlets:
-
-| Country | Script | News Source |
-|---------|--------|-------------|
-| 🇺🇸 USA | `Final_with_tags_USA.py` | usatoday.com |
-| 🇮🇳 India | `Final_with_tags_INDIA.py` | ndtv.com |
-| 🇷🇺 Russia | `Final_with_tags_RUSSIA.py` | tass.com |
-| 🇨🇳 China | `Final_with_tags_CHINA.py` | cnn.com/china |
-| 🇦🇺 Australia | `Final_with_tags_AUSTRALIA.py` | abc.net.au |
-
-Each scraper operates independently, allowing for parallel execution and independent scaling.
-
-##  Getting Started
-
-### Prerequisites
-
-- Python 3.x
-- Chrome browser
-- ChromeDriver
-- Node.js (for frontend dependencies)
-- Supabase account
-
-### Installation
-
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/nandhra702/Palladium.git
-   cd Palladium
-   ```
-
-2. **Install Python dependencies**
-   ```bash
-   pip install -r requirements.txt
-   ```
-   
-   Core packages needed:
-   ```bash
-   pip install django selenium python-dotenv
-   ```
-
-3. **Set up environment variables**
-   
-   Create a `.env` file in the project root:
-   ```env
-   SUPABASE_URL=your_supabase_url
-   SUPABASE_KEY=your_supabase_key
-   DJANGO_SECRET_KEY=your_secret_key
-   ```
-
-4. **Configure Supabase**
-   
-   Create the following tables in your Supabase project:
-   - `USA_news`
-   - `India_news`
-   - `Russia_news`
-   - `China_news`
-   - `Australia_news`
-
-### Running the Application
-
-1. **Start the Django server**
-   ```bash
-   python manage.py runserver
-   ```
-
-2. **Access the application**
-   
-   Navigate to `http://localhost:8000` in your browser
-
-3. **Run news scrapers** (optional)
-   
-   Execute individual scraper scripts to populate the database: (FOR NOW, until the cron jobs are not set)
-   ```bash
-   python Final_with_tags_USA.py
-   python Final_with_tags_INDIA.py
-   python Final_with_tags_RUSSIA.py
-   python Final_with_tags_CHINA.py
-   python Final_with_tags_AUSTRALIA.py
-   ```
-
-##  System Components
-
-### Web Scrapers
-- Selenium-based browser automation
-- Country-specific scraping logic
-- Automatic article extraction and metadata collection
-- Integration with ArticleTagger for categorization
-
-### ArticleTagger
-Located in `tagging.py`, this component:
-- Applies keyword-based semantic analysis
-- Categorizes articles into predefined topics (Politics, Technology, Sports, etc.)
-- Uses configurable threshold scoring
-- Enables filtering and topic-based display
-
-### Database Schema
-Supabase PostgreSQL with five country-specific tables storing:
-- Article metadata
-- Full content
-- Tags and categories
-- Timestamps
-- Source information
-
-### Django Backend
-- `settings.py`: Application configuration and database settings
-- `urls.py`: URL routing patterns
-- `models.py`: ORM models (e.g., `IndiaNews` class)
-- `manage.py`: Django management commands
-
-### Frontend
-- `main.html`: Base template structure
-- `globe.js`: Three.js 3D globe rendering and interaction logic
-- `style.css`: Visual styling, animations, and responsive layout
-
-##  Features
-
-### Interactive 3D Globe
-- WebGL-based rendering
-- Country-specific news markers
-- Click-to-view article details
-- Smooth camera controls and animations
-
-### Article Categorization
-Automatic tagging into categories:
-- Politics
-- Technology
-- Sports
-- Business
-- Entertainment
-- Health
-- Science
-- And more...
-
-### Real-time Data Access
-Frontend connects directly to Supabase using the JavaScript client library, providing real-time access to the latest news without backend proxying.
-
-## 🔧 Development
-
-### Project Structure
-```
-Palladium/
-├── Final_with_tags_USA.py
-├── Final_with_tags_INDIA.py
-├── Final_with_tags_RUSSIA.py
-├── Final_with_tags_CHINA.py
-├── Final_with_tags_AUSTRALIA.py
-├── tagging.py
-├── settings.py
-├── urls.py
-├── models.py
-├── manage.py
+palladium/
+├── app/
+│   ├── __init__.py      # Flask app factory
+│   ├── routes.py        # Dashboard + cluster detail routes
+│   ├── models.py        # SQLite schema and query helpers
+│   ├── collector.py     # RSS feed fetching and content extraction
+│   ├── embedder.py      # Sentence-transformer embeddings
+│   ├── clusterer.py     # Semantic clustering (AgglomerativeClustering)
+│   ├── coverage.py      # Deterministic coverage analysis (spaCy + TF-IDF)
+│   └── scheduler.py     # APScheduler pipeline automation
 ├── templates/
-│   └── main.html
+│   ├── base.html        # Site layout
+│   ├── dashboard.html   # Cluster grid
+│   └── cluster.html     # Coverage analysis + timeline
 ├── static/
-    ├── globe.js
-    └── style.css
-
+│   └── style.css
+├── feeds.json           # RSS feed registry (edit to add/remove sources)
+├── config.py            # Configuration from environment variables
+├── run.py               # Entry point
+├── render.yaml          # Render deployment config
+└── requirements.txt
 ```
-
-### Best Practices
-- Shared ArticleTagger and Selenium driver configurations across scrapers
-- Independent scraper execution for parallel processing
-- ETL (Extract-Transform-Load) pipeline per country
-- Periodic batch job execution for data updates (to be done)
-
-## Data Pipeline
-
-The system follows an ETL pattern for each country:
-
-1. **Extract**: Scrapers fetch articles from news sources
-2. **Transform**: ArticleTagger analyzes and categorizes content
-3. **Load**: Articles are inserted into Supabase using `insert()` method
-4. **Display**: Frontend fetches data using `select()` method and renders on globe
-
-## Acknowledgments
-
-- Three.js for 3D visualization capabilities
-- Supabase for cloud database infrastructure
-- Django for robust backend framework
-- All news sources for providing publicly accessible content
-
-
-
-
-
-
-
-
-
-
-
-> start the virtual environment
--> pip install Django
--> pip install Supabase
-
-
--> npm install three three-globe,
--> pip install django
--> pip install dotenv
--> pip install selenium
--> pip install smthing else also i forgot, while running the command : python3 manage.py runserver, it will give error, install that package
-
-
-
-

@@ -1,0 +1,27 @@
+# PALLADIUM — Media Intelligence Platform
+# Dependencies as resolved on Python 3.14 / Linux
+
+# Web framework
+flask
+gunicorn
+
+# RSS and content extraction
+feedparser
+trafilatura
+beautifulsoup4
+lxml
+
+# Semantic embeddings and clustering
+sentence-transformers
+scikit-learn
+numpy
+
+# NLP — named entity recognition
+spacy
+# After install, run: python -m spacy download en_core_web_sm
+
+# Scheduling
+apscheduler
+
+# Configuration
+python-dotenv

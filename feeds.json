@@ -1,0 +1,77 @@
+[
+  {
+    "name": "BBC World",
+    "country": "UK",
+    "rss_url": "http://feeds.bbci.co.uk/news/world/rss.xml"
+  },
+  {
+    "name": "Reuters World",
+    "country": "USA",
+    "rss_url": "https://feeds.reuters.com/reuters/worldNews"
+  },
+  {
+    "name": "Al Jazeera",
+    "country": "Qatar",
+    "rss_url": "https://www.aljazeera.com/xml/rss/all.xml"
+  },
+  {
+    "name": "The Guardian World",
+    "country": "UK",
+    "rss_url": "https://www.theguardian.com/world/rss"
+  },
+  {
+    "name": "NPR World",
+    "country": "USA",
+    "rss_url": "https://feeds.npr.org/1004/rss.xml"
+  },
+  {
+    "name": "The Hindu",
+    "country": "India",
+    "rss_url": "https://www.thehindu.com/news/international/feeder/default.rss"
+  },
+  {
+    "name": "ABC Australia",
+    "country": "Australia",
+    "rss_url": "https://www.abc.net.au/news/feed/51120/rss.xml"
+  },
+  {
+    "name": "France 24",
+    "country": "France",
+    "rss_url": "https://www.france24.com/en/rss"
+  },
+  {
+    "name": "DW World",
+    "country": "Germany",
+    "rss_url": "https://rss.dw.com/rdf/rss-en-world"
+  },
+  {
+    "name": "South China Morning Post",
+    "country": "Hong Kong",
+    "rss_url": "https://www.scmp.com/rss/91/feed"
+  },
+  {
+    "name": "Times of India World",
+    "country": "India",
+    "rss_url": "https://timesofindia.indiatimes.com/rssfeeds/296589292.cms"
+  },
+  {
+    "name": "Aljazeera English",
+    "country": "Qatar",
+    "rss_url": "https://www.aljazeera.com/xml/rss/all.xml"
+  },
+  {
+    "name": "Channel News Asia",
+    "country": "Singapore",
+    "rss_url": "https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml&category=6511"
+  },
+  {
+    "name": "RT World",
+    "country": "Russia",
+    "rss_url": "https://www.rt.com/rss/news/"
+  },
+  {
+    "name": "Straits Times World",
+    "country": "Singapore",
+    "rss_url": "https://www.straitstimes.com/news/world/rss.xml"
+  }
+]
