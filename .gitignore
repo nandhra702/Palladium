@@ -2,7 +2,7 @@
 .env
 *.env
 
-# Database
+# Database — never commit the local DB; Render uses its own persistent disk
 *.db
 *.sqlite3
 palladium.db
@@ -12,7 +12,6 @@ __pycache__/
 *.py[cod]
 *.pyo
 *.pyd
-.Python
 venv/
 env/
 .venv/
@@ -20,10 +19,6 @@ env/
 dist/
 build/
 .eggs/
-
-# Models (large files, download at runtime)
-# sentence-transformers cache is in ~/.cache/huggingface/
-# spacy models are installed as packages
 
 # OS
 .DS_Store
@@ -35,5 +30,17 @@ Thumbs.db
 *.swp
 *.swo
 
-# Logs
+# Logs and temp files
 *.log
+*_check.txt
+*_run.txt
+
+# Legacy folders — kept locally for reference, not needed on Render
+additions/
+April_addition/
+backend/
+cross_country_framing/
+
+# Large binary assets not needed for the app
+PALLADIUM_DEMO.gif
+Palladium_IR_Project_Report.pdf

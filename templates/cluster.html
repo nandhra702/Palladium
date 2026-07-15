@@ -4,43 +4,229 @@
 
 {% block content %}
 
-{# ── Event Header ──────────────────────────────────────────────────────── #}
+{# ── Event Header ────────────────────────────────────────────────────────── #}
 <div class="cluster-header">
-    <a href="/" class="back-link">← Back to all events</a>
-    <h1 class="cluster-title">{{ cluster['summary'] or 'Event Cluster #' ~ cluster['id'] }}</h1>
+    <a href="/" class="back-link">← All events</a>
+    <h1 class="cluster-title">
+        {{ coverage.event_title if coverage and coverage.event_title else (cluster['summary'] or 'Event Cluster #' ~ cluster['id']) }}
+    </h1>
     <div class="cluster-stats">
         <span class="badge badge-publishers">{{ cluster['publisher_count'] }} publishers</span>
         <span class="badge badge-articles">{{ cluster['article_count'] }} articles</span>
-        <span class="stat-plain">Last updated {{ cluster['updated_at'][:16] | replace('T', ' ') }}</span>
+        <span class="stat-plain">Updated {{ cluster['updated_at'][:16] | replace('T',' ') }}</span>
     </div>
+    {% if coverage and coverage.event_summary %}
+    <p class="event-summary">{{ coverage.event_summary }}</p>
+    {% endif %}
 </div>
 
-{# ── Coverage Analysis ─────────────────────────────────────────────────── #}
 {% if coverage %}
-<section class="coverage-section">
-    <h2 class="section-heading">Coverage Analysis</h2>
 
-    {# Common Ground #}
+{# ══════════════════════════════════════════════════════════════════════════ #}
+{# SECTION 1 — Read-Two Recommendation                                       #}
+{# ══════════════════════════════════════════════════════════════════════════ #}
+{% if coverage.read_two %}
+{% set rt = coverage.read_two %}
+<section class="intel-section read-two-section">
+    <h2 class="section-heading">Recommended Reading</h2>
+    <p class="section-desc">
+        The two articles that together give the highest combined coverage of this event.
+    </p>
+    <div class="read-two-grid">
+        <div class="read-two-card read-two-first">
+            <div class="read-two-rank">1</div>
+            <div class="read-two-body">
+                <span class="publisher-badge">{{ rt.first.publisher }}</span>
+                <a href="{{ rt.first.url }}" target="_blank" rel="noopener noreferrer" class="read-two-headline">
+                    {{ rt.first.headline }}<span class="external-icon">↗</span>
+                </a>
+                <div class="read-two-bar-wrap">
+                    <div class="read-two-bar">
+                        <div class="read-two-fill" style="width:{{ rt.first.pct }}%"></div>
+                    </div>
+                    <span class="read-two-pct">{{ rt.first.pct }}% of event covered</span>
+                </div>
+            </div>
+        </div>
+        <div class="read-two-card read-two-second">
+            <div class="read-two-rank">2</div>
+            <div class="read-two-body">
+                <span class="publisher-badge">{{ rt.second.publisher }}</span>
+                <a href="{{ rt.second.url }}" target="_blank" rel="noopener noreferrer" class="read-two-headline">
+                    {{ rt.second.headline }}<span class="external-icon">↗</span>
+                </a>
+                <div class="read-two-bar-wrap">
+                    <div class="read-two-bar">
+                        <div class="read-two-fill read-two-fill-add" style="width:{{ rt.second.added_pct }}%"></div>
+                    </div>
+                    <span class="read-two-pct">+{{ rt.second.added_pct }}% additional coverage</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="combined-coverage">
+        Combined coverage: <strong>{{ rt.combined_pct }}%</strong> of known information units
+    </div>
+</section>
+{% endif %}
+
+{# ══════════════════════════════════════════════════════════════════════════ #}
+{# SECTION 2 — Coverage Completeness                                         #}
+{# ══════════════════════════════════════════════════════════════════════════ #}
+{% if coverage.completeness %}
+<section class="intel-section">
+    <h2 class="section-heading">Coverage Completeness</h2>
+    <p class="section-desc">
+        What percentage of the total known information units each publisher covered.
+    </p>
+    <div class="completeness-list">
+        {% for item in coverage.completeness %}
+        <div class="completeness-row">
+            <span class="completeness-publisher">{{ item.publisher }}</span>
+            <div class="completeness-bar-wrap">
+                <div class="completeness-bar">
+                    <div class="completeness-fill" style="width:{{ item.completeness_pct }}%"></div>
+                </div>
+            </div>
+            <span class="completeness-pct">{{ item.completeness_pct }}%</span>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{# ══════════════════════════════════════════════════════════════════════════ #}
+{# SECTION 3 — Coverage Dimensions                                           #}
+{# ══════════════════════════════════════════════════════════════════════════ #}
+{% if coverage.coverage_dimensions %}
+<section class="intel-section">
+    <h2 class="section-heading">Coverage Dimensions</h2>
+    <p class="section-desc">
+        Which aspects of the event each publisher focused on, scored by keyword frequency.
+        Title mentions are weighted higher than body mentions.
+    </p>
+    <div class="dimensions-grid">
+        {% for publisher, dims in coverage.coverage_dimensions.items() %}
+        {% if dims %}
+        <div class="dimensions-card">
+            <div class="dimensions-publisher">{{ publisher }}</div>
+            {% for dim, score in dims.items() %}
+            <div class="dim-row">
+                <span class="dim-label">{{ dim }}</span>
+                <div class="dim-bar-wrap">
+                    <div class="dim-bar">
+                        <div class="dim-fill" style="width:{{ (score * 100)|round(0) }}%"></div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{# ══════════════════════════════════════════════════════════════════════════ #}
+{# SECTION 4 — Coverage Heatmap                                              #}
+{# ══════════════════════════════════════════════════════════════════════════ #}
+{% if coverage.coverage_matrix and coverage.coverage_matrix.units %}
+{% set cm = coverage.coverage_matrix %}
+<section class="intel-section">
+    <h2 class="section-heading">Coverage Heatmap</h2>
+    <p class="section-desc">
+        Which information units each publisher covered. Facts mentioned by more publishers appear first.
+    </p>
+    <div class="heatmap-wrap">
+        <table class="heatmap-table">
+            <thead>
+                <tr>
+                    <th class="heatmap-fact-col">Information Unit</th>
+                    {% for pub in cm.publishers %}
+                    <th class="heatmap-pub-col">
+                        <span class="heatmap-pub-label">{{ pub }}</span>
+                    </th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for unit in cm.units %}
+                {% set i = loop.index0 %}
+                <tr>
+                    <td class="heatmap-fact">{{ unit }}</td>
+                    {% for j in range(cm.publishers | length) %}
+                    <td class="heatmap-cell {{ 'heatmap-yes' if cm.matrix[i][j] else 'heatmap-no' }}">
+                        {{ '✓' if cm.matrix[i][j] else '' }}
+                    </td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endif %}
+
+{# ══════════════════════════════════════════════════════════════════════════ #}
+{# SECTION 5 — Information Flow Timeline                                     #}
+{# ══════════════════════════════════════════════════════════════════════════ #}
+{% if coverage.information_flow %}
+<section class="intel-section">
+    <h2 class="section-heading">Information Flow</h2>
+    <p class="section-desc">
+        How the story developed chronologically. New facts introduced by each article are highlighted.
+    </p>
+    <div class="flow-timeline">
+        {% for entry in coverage.information_flow %}
+        <div class="flow-item">
+            <div class="flow-meta">
+                <span class="flow-time">{{ entry.published_at[:16] | replace('T',' ') if entry.published_at else '—' }}</span>
+                <span class="publisher-badge">{{ entry.publisher }}</span>
+                {% if entry.country %}
+                <span class="country-label">{{ entry.country }}</span>
+                {% endif %}
+            </div>
+            <a href="{{ entry.url }}" target="_blank" rel="noopener noreferrer" class="flow-headline">
+                {{ entry.headline }}<span class="external-icon">↗</span>
+            </a>
+            {% if entry.new_units %}
+            <div class="flow-new-units">
+                <span class="flow-new-label">New:</span>
+                {% for unit in entry.new_units %}
+                <span class="flow-unit">{{ unit }}</span>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{# ══════════════════════════════════════════════════════════════════════════ #}
+{# SECTION 6 — Common Ground + Publisher Emphasis (Phase 1)                  #}
+{# ══════════════════════════════════════════════════════════════════════════ #}
+<section class="intel-section coverage-classic">
+    <h2 class="section-heading">Source Comparison</h2>
+
     {% if coverage.common_entities %}
     <div class="coverage-block">
         <h3 class="coverage-block-title">Common Ground</h3>
-        <p class="coverage-block-desc">Entities reported by most or all publishers in this cluster</p>
+        <p class="coverage-block-desc">Entities reported by most or all publishers</p>
         <div class="entity-tags">
             {% for entity in coverage.common_entities %}
             <span class="entity-tag entity-{{ entity.type | lower }}">
-                {{ entity.text }}
-                <span class="entity-type">{{ entity.type }}</span>
+                {{ entity.text }}<span class="entity-type">{{ entity.type }}</span>
             </span>
             {% endfor %}
         </div>
     </div>
     {% endif %}
 
-    {# Publisher Focus #}
     {% if coverage.publisher_emphasis %}
     <div class="coverage-block">
         <h3 class="coverage-block-title">Publisher Focus</h3>
-        <p class="coverage-block-desc">Top keywords by TF-IDF score — what each publisher emphasized</p>
+        <p class="coverage-block-desc">Top keywords by TF-IDF — what each publisher uniquely emphasised</p>
         <div class="publisher-emphasis-grid">
             {% for publisher, keywords in coverage.publisher_emphasis.items() %}
             <div class="publisher-row">
@@ -56,50 +242,28 @@
     </div>
     {% endif %}
 
-    {# Exclusive Entities #}
-    {% if coverage.exclusive_entities %}
-    <div class="coverage-block">
-        <h3 class="coverage-block-title">Only Mentioned By</h3>
-        <p class="coverage-block-desc">Entities that appeared in only one publisher's coverage</p>
-        <div class="exclusive-list">
-            {% for item in coverage.exclusive_entities %}
-            <div class="exclusive-item">
-                <span class="publisher-name">{{ item.publisher }}</span>
-                <span class="entity-tag entity-{{ item.type | lower }}">
-                    {{ item.text }}
-                    <span class="entity-type">{{ item.type }}</span>
-                </span>
-            </div>
-            {% endfor %}
-        </div>
-    </div>
-    {% endif %}
 
-    {# Coverage Overlap #}
+
     {% if coverage.coverage_overlap is not none %}
-    <div class="coverage-block coverage-overlap-block">
+    <div class="coverage-block">
         <h3 class="coverage-block-title">Coverage Overlap</h3>
-        <p class="coverage-block-desc">
-            Semantic similarity across all articles in this cluster
-            — higher means publishers covered the story more similarly
-        </p>
+        <p class="coverage-block-desc">Mean semantic similarity across all articles — how similarly publishers told the story</p>
         <div class="overlap-bar-wrap">
             <div class="overlap-bar">
-                <div class="overlap-fill" style="width: {{ (coverage.coverage_overlap * 100) | round(1) }}%"></div>
+                <div class="overlap-fill" style="width:{{ (coverage.coverage_overlap * 100)|round(1) }}%"></div>
             </div>
-            <span class="overlap-score">{{ (coverage.coverage_overlap * 100) | round(1) }}%</span>
+            <span class="overlap-score">{{ (coverage.coverage_overlap * 100)|round(1) }}%</span>
         </div>
     </div>
     {% endif %}
-
 </section>
-{% endif %}
 
-{# ── Reporting Timeline ────────────────────────────────────────────────── #}
+{# ══════════════════════════════════════════════════════════════════════════ #}
+{# SECTION 7 — Reporting Timeline                                            #}
+{# ══════════════════════════════════════════════════════════════════════════ #}
 <section class="timeline-section">
-    <h2 class="section-heading">Reporting Timeline</h2>
-    <p class="section-desc">Articles ordered chronologically by publication time</p>
-
+    <h2 class="section-heading">All Articles</h2>
+    <p class="section-desc">Every article in this cluster, ordered by publication time</p>
     <div class="timeline">
         {% for article in articles %}
         <div class="timeline-item">
@@ -108,22 +272,29 @@
                 {% if article['country'] %}
                 <span class="country-label">{{ article['country'] }}</span>
                 {% endif %}
-                <span class="article-time">{{ article['published_at'][:16] | replace('T', ' ') if article['published_at'] else 'Date unknown' }}</span>
+                <span class="article-time">
+                    {{ article['published_at'][:16] | replace('T',' ') if article['published_at'] else 'Date unknown' }}
+                </span>
             </div>
             <h3 class="article-headline">
                 <a href="{{ article['url'] }}" target="_blank" rel="noopener noreferrer">
-                    {{ article['headline'] }}
-                    <span class="external-icon">↗</span>
+                    {{ article['headline'] }}<span class="external-icon">↗</span>
                 </a>
             </h3>
             {% if article['content'] %}
             <p class="article-preview">
-                {{ article['content'][:280] | trim }}{% if article['content'] | length > 280 %}…{% endif %}
+                {{ article['content'][:280] | trim }}{% if article['content']|length > 280 %}…{% endif %}
             </p>
             {% endif %}
         </div>
         {% endfor %}
     </div>
 </section>
+
+{% else %}
+<div class="empty-state">
+    <p>Coverage analysis is not yet available for this cluster.</p>
+</div>
+{% endif %}
 
 {% endblock %}

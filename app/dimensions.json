@@ -1,0 +1,82 @@
+{
+  "_comment": "Coverage dimension keyword dictionaries. Each key is a dimension name. Each value is a list of keywords/phrases. All matching is case-insensitive. Add or remove terms freely — no code changes needed.",
+
+  "Politics": [
+    "president", "prime minister", "parliament", "election", "government",
+    "minister", "senator", "congress", "legislation", "policy", "vote",
+    "political", "opposition", "ruling party", "administration", "cabinet",
+    "referendum", "democracy", "autocracy", "regime", "coup", "protest",
+    "rally", "activist", "civil society", "constitution"
+  ],
+
+  "Military": [
+    "military", "army", "navy", "air force", "troops", "soldier", "weapon",
+    "missile", "airstrike", "bomb", "drone", "tank", "warship", "offensive",
+    "attack", "invasion", "occupation", "frontline", "battlefield", "combat",
+    "ceasefire", "ammunition", "artillery", "casualties", "killed", "wounded",
+    "war", "conflict", "defence", "Pentagon", "NATO", "armed forces"
+  ],
+
+  "Humanitarian": [
+    "civilian", "refugee", "displaced", "aid", "relief", "humanitarian",
+    "hospital", "casualty", "victim", "injured", "death toll", "evacuation",
+    "shelter", "food", "water", "children", "women", "population",
+    "suffering", "crisis", "famine", "disease", "medical", "rescue",
+    "Red Cross", "UNHCR", "NGO", "charity", "donate", "volunteer"
+  ],
+
+  "Economy": [
+    "economy", "economic", "trade", "tariff", "sanction", "GDP", "inflation",
+    "recession", "market", "stock", "investment", "budget", "debt", "currency",
+    "oil", "energy", "price", "export", "import", "supply chain", "bank",
+    "IMF", "World Bank", "financial", "revenue", "profit", "growth", "jobs",
+    "unemployment", "industry", "manufacturing", "agriculture"
+  ],
+
+  "Diplomacy": [
+    "diplomat", "diplomacy", "ambassador", "embassy", "treaty", "agreement",
+    "summit", "talks", "negotiation", "bilateral", "multilateral", "alliance",
+    "foreign minister", "foreign policy", "United Nations", "UN", "Security Council",
+    "G7", "G20", "mediation", "sanctions", "expelled", "envoy", "relations",
+    "statement", "communique", "declaration", "accord", "pact"
+  ],
+
+  "Environment": [
+    "climate", "environment", "carbon", "emissions", "fossil fuel", "renewable",
+    "solar", "wind", "deforestation", "biodiversity", "species", "habitat",
+    "ocean", "pollution", "wildfire", "flood", "drought", "glacier",
+    "COP", "Paris Agreement", "green", "sustainability", "ecosystem",
+    "temperature", "sea level", "methane", "nuclear energy"
+  ],
+
+  "Health": [
+    "health", "hospital", "doctor", "patient", "disease", "virus", "outbreak",
+    "pandemic", "epidemic", "vaccine", "medicine", "treatment", "surgery",
+    "mental health", "WHO", "CDC", "pharmaceutical", "drug", "infection",
+    "mortality", "public health", "healthcare", "clinic", "symptom",
+    "quarantine", "medical research", "cancer", "diabetes"
+  ],
+
+  "Law & Justice": [
+    "court", "trial", "verdict", "judge", "lawyer", "prosecution", "defendant",
+    "arrested", "charged", "convicted", "sentence", "prison", "law",
+    "legal", "justice", "rights", "human rights", "investigation",
+    "indictment", "tribunal", "ICC", "warrant", "evidence", "testimony",
+    "appeal", "acquitted", "crime", "criminal", "police", "FBI", "Interpol"
+  ],
+
+  "Technology": [
+    "technology", "AI", "artificial intelligence", "cyber", "hack", "data",
+    "software", "internet", "digital", "algorithm", "satellite", "space",
+    "nuclear", "missile technology", "surveillance", "espionage", "intelligence",
+    "semiconductor", "chip", "telecommunications", "5G", "drone technology",
+    "autonomous", "robotics", "encryption", "cybersecurity"
+  ],
+
+  "Economy & Trade": [
+    "oil pipeline", "gas", "OPEC", "LNG", "energy supply", "grain",
+    "wheat", "commodity", "shipping", "port", "blockade", "supply",
+    "logistics", "freight", "export ban", "import duty", "quota",
+    "trade deal", "WTO", "economic zone", "maritime", "cargo"
+  ]
+}

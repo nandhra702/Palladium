@@ -26,6 +26,9 @@ def create_app(config=None):
     from app.routes import bp
     app.register_blueprint(bp)
 
+    # Make Python builtins available in templates
+    app.jinja_env.globals.update(zip=zip)
+
     # Start scheduler only in production (not during dev reloader child or tests)
     if app.config.get('FLASK_ENV') == 'production':
         if os.environ.get('WERKZEUG_RUN_MAIN') != 'true':
