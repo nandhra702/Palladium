@@ -2,9 +2,7 @@ services:
   - type: web
     name: palladium
     runtime: python
-    buildCommand: |
-      pip install -r requirements.txt
-      python -m spacy download en_core_web_sm
+    buildCommand: pip install -r requirements.txt && python -m spacy download en_core_web_sm
     startCommand: gunicorn run:app --workers 1 --timeout 120 --bind 0.0.0.0:$PORT
     envVars:
       - key: FLASK_ENV
@@ -14,8 +12,4 @@ services:
       - key: PIPELINE_INTERVAL_HOURS
         value: "6"
       - key: DATABASE_PATH
-        value: /data/palladium.db
-    disk:
-      name: palladium-data
-      mountPath: /data
-      sizeGB: 1
+        value: palladium.db
