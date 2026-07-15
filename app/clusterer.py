@@ -128,9 +128,11 @@ def run_clustering(conn=None):
     )
 
     # ── 6. Clear old cluster assignments so we start fresh ────────────────────
-    conn.execute('UPDATE articles SET cluster_id = NULL')
-    conn.execute('DELETE FROM clusters')
+    cur = conn.cursor()
+    cur.execute('UPDATE articles SET cluster_id = NULL')
+    cur.execute('DELETE FROM clusters')
     conn.commit()
+    cur.close()
 
     # ── 7. Filter, persist, assign ────────────────────────────────────────────
     clusters_created   = 0

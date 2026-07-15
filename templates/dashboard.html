@@ -20,7 +20,7 @@
             {{ cluster['summary'] or 'Event cluster #' ~ cluster['id'] }}
         </h2>
         <div class="cluster-footer">
-            <span class="cluster-time">Updated {{ cluster['updated_at'][:16] | replace('T', ' ') }}</span>
+            <span class="cluster-time">Updated {{ cluster['updated_at'] | datefmt }}</span>
             {% if cluster['coverage_data'] %}
             <span class="coverage-indicator">Coverage analysis available</span>
             {% endif %}

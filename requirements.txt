@@ -23,6 +23,9 @@ spacy
 # Extractive summarisation
 sumy
 
+# Database driver
+psycopg2-binary
+
 # Scheduling
 apscheduler
 

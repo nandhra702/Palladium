@@ -1,24 +1,41 @@
 """
-Database schema and query helpers for SQLite.
-All SQL is plain sqlite3 — no ORM.
+Database layer — PostgreSQL via psycopg2.
+
+Connection is read from the DATABASE_URL environment variable.
+All query helpers accept an explicit connection so callers control
+transactions. The schema is created on first run via init_db().
 """
-import sqlite3
 import json
+import logging
+import os
+
+import psycopg2
+import psycopg2.extras
 from flask import current_app, g
 
+logger = logging.getLogger(__name__)
 
-# ── Connection management ──────────────────────────────────────────────────────
+
+# ── Connection ─────────────────────────────────────────────────────────────────
+
+def _get_database_url():
+    url = os.environ.get('DATABASE_URL') or current_app.config.get('DATABASE_URL')
+    if not url:
+        raise RuntimeError("DATABASE_URL environment variable is not set.")
+    # Render gives 'postgres://' but psycopg2 needs 'postgresql://'
+    if url.startswith('postgres://'):
+        url = 'postgresql://' + url[len('postgres://'):]
+    return url
+
 
 def get_db():
-    """Return the per-request database connection, creating it if needed."""
+    """Return the per-request database connection."""
     if 'db' not in g:
-        g.db = sqlite3.connect(
-            current_app.config['DATABASE_PATH'],
-            detect_types=sqlite3.PARSE_DECLTYPES
+        g.db = psycopg2.connect(
+            _get_database_url(),
+            cursor_factory=psycopg2.extras.RealDictCursor
         )
-        g.db.row_factory = sqlite3.Row
-        g.db.execute("PRAGMA journal_mode=WAL")   # safe for concurrent reads
-        g.db.execute("PRAGMA foreign_keys=ON")
+        g.db.autocommit = False
     return g.db
 
 
@@ -28,184 +45,224 @@ def close_db(e=None):
         db.close()
 
 
-def get_db_direct(db_path):
+def get_db_direct():
     """
     Open a direct (non-request-scoped) connection.
-    Used by pipeline scripts that run outside a request context.
+    Used by pipeline scripts running outside a request context.
+    Caller is responsible for closing it.
     """
-    conn = sqlite3.connect(db_path, detect_types=sqlite3.PARSE_DECLTYPES)
-    conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA journal_mode=WAL")
-    conn.execute("PRAGMA foreign_keys=ON")
+    url = os.environ.get('DATABASE_URL', '')
+    if url.startswith('postgres://'):
+        url = 'postgresql://' + url[len('postgres://'):]
+    conn = psycopg2.connect(url, cursor_factory=psycopg2.extras.RealDictCursor)
+    conn.autocommit = False
     return conn
 
 
 def init_db(app):
-    """Create tables if they don't exist and register teardown."""
+    """Create tables if they don't exist. Called once at app startup."""
     app.teardown_appcontext(close_db)
 
     with app.app_context():
-        db = get_db()
-        db.executescript('''
+        conn = get_db()
+        cur = conn.cursor()
+        cur.execute('''
             CREATE TABLE IF NOT EXISTS clusters (
-                id              INTEGER PRIMARY KEY AUTOINCREMENT,
+                id              SERIAL PRIMARY KEY,
                 summary         TEXT,
-                created_at      TEXT DEFAULT (datetime('now')),
-                updated_at      TEXT DEFAULT (datetime('now')),
+                created_at      TIMESTAMPTZ DEFAULT NOW(),
+                updated_at      TIMESTAMPTZ DEFAULT NOW(),
                 article_count   INTEGER DEFAULT 0,
                 publisher_count INTEGER DEFAULT 0,
                 coverage_data   TEXT
             );
 
             CREATE TABLE IF NOT EXISTS articles (
-                id           INTEGER PRIMARY KEY AUTOINCREMENT,
+                id           SERIAL PRIMARY KEY,
                 url          TEXT UNIQUE NOT NULL,
                 headline     TEXT NOT NULL,
                 content      TEXT,
                 publisher    TEXT,
                 country      TEXT,
                 published_at TEXT,
-                fetched_at   TEXT DEFAULT (datetime('now')),
+                fetched_at   TIMESTAMPTZ DEFAULT NOW(),
                 cluster_id   INTEGER REFERENCES clusters(id),
                 embedding    TEXT
             );
 
             CREATE INDEX IF NOT EXISTS idx_articles_cluster
                 ON articles(cluster_id);
-            CREATE INDEX IF NOT EXISTS idx_articles_no_embedding
-                ON articles(id) WHERE embedding IS NULL;
             CREATE INDEX IF NOT EXISTS idx_clusters_updated
                 ON clusters(updated_at DESC);
         ''')
-        db.commit()
+        conn.commit()
+        cur.close()
 
 
 # ── Article helpers ────────────────────────────────────────────────────────────
 
 def save_article(conn, url, headline, content, publisher, country, published_at):
-    """
-    Insert a new article. Returns True if inserted, False if URL already exists.
-    Accepts an explicit connection so callers control the transaction.
-    """
+    """Insert article, return True if inserted, False if duplicate URL."""
     try:
-        conn.execute(
+        cur = conn.cursor()
+        cur.execute(
             '''INSERT INTO articles
                (url, headline, content, publisher, country, published_at)
-               VALUES (?, ?, ?, ?, ?, ?)''',
+               VALUES (%s, %s, %s, %s, %s, %s)''',
             (url, headline, content, publisher, country, published_at)
         )
         conn.commit()
+        cur.close()
         return True
-    except sqlite3.IntegrityError:
-        return False  # duplicate URL
+    except psycopg2.errors.UniqueViolation:
+        conn.rollback()
+        return False
+    except Exception as e:
+        conn.rollback()
+        logger.error("save_article error: %s", e)
+        return False
 
 
 def get_unembedded_articles(conn):
-    """All articles that have no embedding yet."""
-    return conn.execute(
+    cur = conn.cursor()
+    cur.execute(
         'SELECT id, headline, content FROM articles WHERE embedding IS NULL'
-    ).fetchall()
+    )
+    rows = cur.fetchall()
+    cur.close()
+    return rows
 
 
 def update_article_embedding(conn, article_id, embedding_list):
-    """Persist a normalized embedding (list[float]) as JSON."""
-    conn.execute(
-        'UPDATE articles SET embedding = ? WHERE id = ?',
+    cur = conn.cursor()
+    cur.execute(
+        'UPDATE articles SET embedding = %s WHERE id = %s',
         (json.dumps(embedding_list), article_id)
     )
     conn.commit()
+    cur.close()
 
 
 def get_all_embedded_articles(conn):
-    """All articles that have embeddings — used for clustering."""
-    return conn.execute(
+    cur = conn.cursor()
+    cur.execute(
         '''SELECT id, url, headline, content, publisher, country,
                   published_at, embedding
            FROM articles
            WHERE embedding IS NOT NULL
            ORDER BY fetched_at DESC'''
-    ).fetchall()
+    )
+    rows = cur.fetchall()
+    cur.close()
+    return rows
 
 
 def assign_cluster(conn, article_id, cluster_id):
-    conn.execute(
-        'UPDATE articles SET cluster_id = ? WHERE id = ?',
+    cur = conn.cursor()
+    cur.execute(
+        'UPDATE articles SET cluster_id = %s WHERE id = %s',
         (cluster_id, article_id)
     )
+    cur.close()
 
 
 # ── Cluster helpers ────────────────────────────────────────────────────────────
 
 def create_cluster(conn):
-    """Insert a bare cluster row and return its new id."""
-    cur = conn.execute(
-        "INSERT INTO clusters (created_at, updated_at) VALUES (datetime('now'), datetime('now'))"
+    cur = conn.cursor()
+    cur.execute(
+        'INSERT INTO clusters (created_at, updated_at) VALUES (NOW(), NOW()) RETURNING id'
     )
+    cluster_id = cur.fetchone()['id']
     conn.commit()
-    return cur.lastrowid
+    cur.close()
+    return cluster_id
 
 
 def update_cluster_meta(conn, cluster_id, summary, article_count, publisher_count):
-    conn.execute(
+    cur = conn.cursor()
+    cur.execute(
         '''UPDATE clusters
-           SET summary = ?, article_count = ?, publisher_count = ?,
-               updated_at = datetime('now')
-           WHERE id = ?''',
+           SET summary = %s, article_count = %s, publisher_count = %s,
+               updated_at = NOW()
+           WHERE id = %s''',
         (summary, article_count, publisher_count, cluster_id)
     )
     conn.commit()
+    cur.close()
 
 
 def get_all_clusters(conn):
-    """Clusters with at least 2 articles, newest first."""
-    return conn.execute(
+    cur = conn.cursor()
+    cur.execute(
         '''SELECT id, summary, article_count, publisher_count,
                   updated_at, coverage_data
            FROM clusters
            WHERE article_count >= 2
            ORDER BY updated_at DESC'''
-    ).fetchall()
+    )
+    rows = cur.fetchall()
+    cur.close()
+    return rows
 
 
 def get_cluster_row(conn, cluster_id):
-    return conn.execute(
-        'SELECT * FROM clusters WHERE id = ?', (cluster_id,)
-    ).fetchone()
+    cur = conn.cursor()
+    cur.execute('SELECT * FROM clusters WHERE id = %s', (cluster_id,))
+    row = cur.fetchone()
+    cur.close()
+    return row
 
 
 def get_articles_for_cluster(conn, cluster_id):
-    return conn.execute(
+    cur = conn.cursor()
+    cur.execute(
         '''SELECT id, url, headline, content, publisher, country, published_at
            FROM articles
-           WHERE cluster_id = ?
+           WHERE cluster_id = %s
            ORDER BY published_at ASC''',
         (cluster_id,)
-    ).fetchall()
+    )
+    rows = cur.fetchall()
+    cur.close()
+    return rows
 
 
 def get_clusters_needing_analysis(conn):
-    """Clusters that have articles but no coverage_data yet."""
-    return conn.execute(
-        '''SELECT id FROM clusters
-           WHERE coverage_data IS NULL AND article_count >= 2'''
-    ).fetchall()
+    cur = conn.cursor()
+    cur.execute(
+        'SELECT id FROM clusters WHERE coverage_data IS NULL AND article_count >= 2'
+    )
+    rows = cur.fetchall()
+    cur.close()
+    return rows
 
 
 def save_coverage_data(conn, cluster_id, data_dict):
-    conn.execute(
+    cur = conn.cursor()
+    cur.execute(
         '''UPDATE clusters
-           SET coverage_data = ?, updated_at = datetime('now')
-           WHERE id = ?''',
+           SET coverage_data = %s, updated_at = NOW()
+           WHERE id = %s''',
         (json.dumps(data_dict, ensure_ascii=False), cluster_id)
     )
     conn.commit()
+    cur.close()
 
 
 def get_article_count(conn):
-    return conn.execute('SELECT COUNT(*) FROM articles').fetchone()[0]
+    cur = conn.cursor()
+    cur.execute('SELECT COUNT(*) as count FROM articles')
+    row = cur.fetchone()
+    cur.close()
+    return row['count']
 
 
 def get_cluster_count(conn):
-    return conn.execute(
-        'SELECT COUNT(*) FROM clusters WHERE article_count >= 2'
-    ).fetchone()[0]
+    cur = conn.cursor()
+    cur.execute(
+        'SELECT COUNT(*) as count FROM clusters WHERE article_count >= 2'
+    )
+    row = cur.fetchone()
+    cur.close()
+    return row['count']

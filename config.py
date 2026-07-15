@@ -15,7 +15,7 @@ class Config:
     DEBUG = FLASK_ENV == 'development'
     
     # Database
-    DATABASE_PATH = os.environ.get('DATABASE_PATH', 'palladium.db')
+    DATABASE_URL = os.environ.get('DATABASE_URL', '')
     
     # Pipeline scheduling
     PIPELINE_INTERVAL_HOURS = int(os.environ.get('PIPELINE_INTERVAL_HOURS', 6))

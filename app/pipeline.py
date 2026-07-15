@@ -1,14 +1,11 @@
 """
 Manual pipeline runner
 ----------------------
-Run the full pipeline once from the command line:
+Run the full pipeline once:
 
     python -m app.pipeline
 
-Useful for:
-  - Local development (populate the DB before starting the server)
-  - Debugging on Render via the Shell tab
-  - Testing after adding new RSS feeds
+Used by GitHub Actions and local development.
 """
 import logging
 import sys

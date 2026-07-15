@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: palladium
+    name: palladium-web
     runtime: python
     buildCommand: pip install -r requirements.txt && python -m spacy download en_core_web_sm
     startCommand: gunicorn --config gunicorn.conf.py run:app
@@ -9,7 +9,5 @@ services:
         value: production
       - key: SECRET_KEY
         generateValue: true
-      - key: PIPELINE_INTERVAL_HOURS
-        value: "6"
-      - key: DATABASE_PATH
-        value: palladium.db
+      - key: DATABASE_URL
+        value: postgresql://palladium_db_user:bSibLNudv3Ly0ISUOo8Bp9eoS3O0C1om@dpg-d9bk0p6rnols73etiln0-a.oregon-postgres.render.com/palladium_db

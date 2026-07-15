@@ -13,7 +13,7 @@
     <div class="cluster-stats">
         <span class="badge badge-publishers">{{ cluster['publisher_count'] }} publishers</span>
         <span class="badge badge-articles">{{ cluster['article_count'] }} articles</span>
-        <span class="stat-plain">Updated {{ cluster['updated_at'][:16] | replace('T',' ') }}</span>
+        <span class="stat-plain">Updated {{ cluster['updated_at'] | datefmt }}</span>
     </div>
     {% if coverage and coverage.event_summary %}
     <p class="event-summary">{{ coverage.event_summary }}</p>
@@ -180,7 +180,7 @@
         {% for entry in coverage.information_flow %}
         <div class="flow-item">
             <div class="flow-meta">
-                <span class="flow-time">{{ entry.published_at[:16] | replace('T',' ') if entry.published_at else '—' }}</span>
+                <span class="flow-time">{{ entry.published_at | datefmt if entry.published_at else '—' }}</span>
                 <span class="publisher-badge">{{ entry.publisher }}</span>
                 {% if entry.country %}
                 <span class="country-label">{{ entry.country }}</span>
@@ -273,7 +273,7 @@
                 <span class="country-label">{{ article['country'] }}</span>
                 {% endif %}
                 <span class="article-time">
-                    {{ article['published_at'][:16] | replace('T',' ') if article['published_at'] else 'Date unknown' }}
+                    {{ article['published_at'] | datefmt if article['published_at'] else 'Date unknown' }}
                 </span>
             </div>
             <h3 class="article-headline">

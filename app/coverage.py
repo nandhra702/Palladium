@@ -724,13 +724,16 @@ def run_coverage_analysis(conn=None):
 
     for row in pending:
         cluster_id = row['id']
-        articles = conn.execute(
+        cur = conn.cursor()
+        cur.execute(
             '''SELECT id, headline, content, publisher, country,
                       published_at, url, embedding
-               FROM articles WHERE cluster_id = ?
+               FROM articles WHERE cluster_id = %s
                ORDER BY published_at ASC''',
             (cluster_id,)
-        ).fetchall()
+        )
+        articles = cur.fetchall()
+        cur.close()
 
         try:
             data = analyze_cluster(articles)
@@ -738,11 +741,13 @@ def run_coverage_analysis(conn=None):
 
             # Update cluster summary with the generated event title
             if data.get('event_title'):
-                conn.execute(
-                    "UPDATE clusters SET summary = ? WHERE id = ?",
+                cur2 = conn.cursor()
+                cur2.execute(
+                    'UPDATE clusters SET summary = %s WHERE id = %s',
                     (data['event_title'], cluster_id)
                 )
                 conn.commit()
+                cur2.close()
 
             analysed += 1
         except Exception as e:

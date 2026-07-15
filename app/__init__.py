@@ -1,7 +1,6 @@
 """
 PALLADIUM — Flask application factory
 """
-import os
 from flask import Flask
 from config import Config
 
@@ -26,15 +25,17 @@ def create_app(config=None):
     from app.routes import bp
     app.register_blueprint(bp)
 
-    # Make Python builtins available in templates
+    # Jinja2 globals and filters
     app.jinja_env.globals.update(zip=zip)
 
-    # Start scheduler only in production (not during dev reloader child or tests)
-    if app.config.get('FLASK_ENV') == 'production':
-        if os.environ.get('WERKZEUG_RUN_MAIN') != 'true':
-            from app.scheduler import create_scheduler
-            scheduler = create_scheduler(app)
-            if scheduler:
-                scheduler.start()
+    @app.template_filter('datefmt')
+    def datefmt_filter(value):
+        """Format a datetime object or ISO string to 'YYYY-MM-DD HH:MM'."""
+        if not value:
+            return ''
+        if hasattr(value, 'strftime'):
+            return value.strftime('%Y-%m-%d %H:%M')
+        # String — slice and clean
+        return str(value)[:16].replace('T', ' ')
 
     return app
