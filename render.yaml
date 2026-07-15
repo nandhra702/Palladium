@@ -3,7 +3,7 @@ services:
     name: palladium
     runtime: python
     buildCommand: pip install -r requirements.txt && python -m spacy download en_core_web_sm
-    startCommand: gunicorn run:app --workers 1 --timeout 120 --bind 0.0.0.0:$PORT
+    startCommand: gunicorn run:app --config gunicorn.conf.py
     envVars:
       - key: FLASK_ENV
         value: production
