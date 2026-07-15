@@ -36,9 +36,10 @@ def embed_new_articles(conn=None):
     logger.info("Embedding %d articles...", len(rows))
 
     # Lazy-load the model — only pays the cost when actually needed
-    # HF_HUB_OFFLINE=1 suppresses noisy network check logs when model is cached
-    import os
-    os.environ.setdefault('HF_HUB_OFFLINE', '1')
+    import logging
+    logging.getLogger("transformers").setLevel(logging.WARNING)
+    logging.getLogger("huggingface_hub").setLevel(logging.WARNING)
+
     from sentence_transformers import SentenceTransformer
     from config import Config
     model = SentenceTransformer(Config.EMBEDDING_MODEL)
