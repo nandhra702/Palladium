@@ -13,8 +13,11 @@ bind    = f"0.0.0.0:{os.environ.get('PORT', '10000')}"
 workers = 1
 timeout = 120
 loglevel = "info"
-accesslog = "-"   # stdout
-errorlog  = "-"   # stdout
+accesslog = "-"
+errorlog  = "-"
+
+# Explicit wsgi app reference — avoids ambiguity with the app/ package folder
+wsgi_app = "run:app"
 
 
 # ── Startup pipeline ───────────────────────────────────────────────────────────
